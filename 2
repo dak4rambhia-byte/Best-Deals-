@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DealFinder - Best Deals from Amazon & Flipkart</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+            background-color: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            font-size: 32px;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 48px 16px 32px;
+            text-align: center;
+        }
+
+        .hero-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 700;
+            color: white;
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 640px) {
+            .controls {
+                flex-direction: row;
+            }
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            background-color: rgba(71, 85, 105, 0.3);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            background-color: transparent;
+            color: #cbd5e1;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            color: #0f172a;
+            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
+        }
+
+        .filter-btn:hover:not(.active) {
+            color: white;
+        }
+
+        .sort-container {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sort-container label {
+            color: #94a3b8;
+        }
+
+        .sort-container select {
+            padding: 8px 16px;
+            border-radius: 8px;
+            background-color: rgba(71, 85, 105, 0.5);
+            color: white;
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sort-container select:hover,
+        .sort-container select:focus {
+            border-color: #fbbf24;
+            outline: none;
+        }
+
+        /* Deals Section */
+        .deals-section {
+            padding: 0 16px 80px;
+        }
+
+        .deals-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .deals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Deal Card */
+        .deal-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.4), rgba(30, 41, 59, 0.4));
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .deal-card:hover {
+            border-color: rgba(251, 191, 36, 0.5);
+            box-shadow: 0 20px 40px rgba(251, 191, 36, 0.1);
+            transform: translateY(-5px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .deal-header {
+            position: relative;
+            height: 160px;
+            background: linear-gradient(135deg, rgba(71, 85, 105, 0.3), rgba(51, 65, 85, 0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            overflow: hidden;
+        }
+
+        .deal-card:hover .deal-header {
+            transform: scale(1.1);
+        }
+
+        .badge-discount {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+            z-index: 10;
+        }
+
+        .badge-deal {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background-color: rgba(251, 191, 36, 0.2);
+            color: #fcd34d;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .deal-content {
+            padding: 24px;
+        }
+
+        .deal-title {
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .deal-card:hover .deal-title {
+            color: #fbbf24;
+        }
+
+        .deal-category {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        .deal-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .deal-rating i {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .deal-rating span {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .deal-price-section {
+            margin-bottom: 24px;
+        }
+
+        .deal-prices {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .deal-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .original-price {
+            color: #94a3b8;
+            text-decoration: line-through;
+            font-size: 14px;
+        }
+
+        .deal-saving {
+            color: #4ade80;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .marketplace-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 16px;
+        }
+
+        .amazon-badge {
+            background-color: rgba(234, 88, 12, 0.3);
+            border: 1px solid rgba(251, 146, 60, 0.5);
+        }
+
+        .flipkart-badge {
+            background-color: rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+
+        .cta-button {
+            width: 100%;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(251, 191, 36, 0.4);
+        }
+
+        .cta-button:active {
+            transform: scale(0.95);
+        }
+
+        .cta-button i {
+            font-size: 16px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 16px;
+            color: #94a3b8;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(71, 85, 105, 0.5);
+            background-color: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 16px;
+            text-align: center;
+        }
+
+        .footer-content p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .footer-content p:first-child {
+            margin-top: 0;
+        }
+
+        .footer-content .info-text {
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <h1>DealFinder</h1>
+            </div>
+            <p class="tagline">Best deals across marketplaces</p>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <h2>Find the Best Deals</h2>
+            <p>Discover amazing discounts from Amazon and Flipkart in one place. Get redirected to the marketplace with just one click.</p>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="filter-group" id="filterGroup">
+                    <button class="filter-btn active" data-filter="all">All Deals</button>
+                    <button class="filter-btn" data-filter="amazon">🛍️ Amazon</button>
+                    <button class="filter-btn" data-filter="flipkart">🛍️ Flipkart</button>
+                </div>
+
+                <div class="sort-container">
+                    <label for="sortSelect">Sort by:</label>
+                    <select id="sortSelect">
+                        <option value="discount">Highest Discount</option>
+                        <option value="price">Lowest Price</option>
+                        <option value="rating">Highest Rating</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deals Section -->
+    <section class="deals-section">
+        <div class="deals-container">
+            <div class="deals-grid" id="dealsGrid">
+                <!-- Deals will be inserted here by JavaScript -->
+            </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <p>No deals found for the selected filters</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>DealFinder © 2024 | Discover, Compare & Save</p>
+            <p class="info-text">This is a framework website. Connect to real APIs to fetch live deals from Amazon and Flipkart.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sample deals data
+        const deals = [
+            {
+                id: 1,
+                title: 'Sony WH-CH720 Wireless Headphones',
+                originalPrice: 7999,
+                dealPrice: 3299,
+                discount: 59,
+                marketplace: 'amazon',
+                category: 'Electronics',
+                rating: 4.5,
+                image: '🎧',
+                deal: 'Limited Time Offer'
+            },
+            {
+                id: 2,
+                title: 'Philips 32 inch HD Smart LED TV',
+                originalPrice: 15999,
+                dealPrice: 11499,
+                discount: 28,
+                marketplace: 'flipkart',
+                category: 'Electronics',
+                rating: 4.3,
+                image: '📺',
+                deal: 'Flash Sale'
+            },
+            {
+                id: 3,
+                title: 'Boult Audio ProBass Earbuds',
+                originalPrice: 2499,
+                dealPrice: 899,
+                discount: 64,
+                marketplace: 'amazon',
+                category: 'Electronics',
+                rating: 4.6,
+                image: '🎵',
+                deal: 'Limited Time Offer'
+            },
+            {
+                id: 4,
+                title: 'Samsung 256GB USB Flash Drive',
+                originalPrice: 1499,
+                dealPrice: 599,
+                discount: 60,
+                marketplace: 'flipkart',
+                category: 'Storage',
+                rating: 4.4,
+                image: '💾',
+                deal: 'Super Saver'
+            },
+            {
+                id: 5,
+                title: 'Apple AirPods (3rd Generation)',
+                originalPrice: 18900,
+                dealPrice: 14999,
+                discount: 21,
+                marketplace: 'amazon',
+                category: 'Electronics',
+                rating: 4.8,
+                image: '🎙️',
+                deal: 'Trending Deal'
+            },
+            {
+                id: 6,
+                title: 'JBL Flip 6 Portable Speaker',
+                originalPrice: 13990,
+                dealPrice: 7999,
+                discount: 43,
+                marketplace: 'flipkart',
+                category: 'Audio',
+                rating: 4.7,
+                image: '🔊',
+                deal: 'Hot Deal'
+            }
+        ];
+
+        let currentFilter = 'all';
+        let currentSort = 'discount';
+
+        // Format price
+        function formatPrice(price) {
+            return price.toLocaleString('en-IN');
+        }
+
+        // Render deals
+        function renderDeals() {
+            const dealsGrid = document.getElementById('dealsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            // Filter deals
+            let filtered = currentFilter === 'all'
+                ? deals
+                : deals.filter(deal => deal.marketplace === currentFilter);
+
+            // Sort deals
+            filtered.sort((a, b) => {
+                if (currentSort === 'discount') {
+                    return b.discount - a.discount;
+                } else if (currentSort === 'price') {
+                    return a.dealPrice - b.dealPrice;
+                } else if (currentSort === 'rating') {
+                    return b.rating - a.rating;
+                }
+            });
+
+            if (filtered.length === 0) {
+                dealsGrid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            dealsGrid.innerHTML = filtered.map((deal, index) => `
+                <div class="deal-card" style="animation-delay: ${index * 0.1}s">
+                    <div class="deal-header">
+                        ${deal.image}
+                    </div>
+                    <span class="badge-discount">-${deal.discount}%</span>
+                    <span class="badge-deal">${deal.deal}</span>
+                    
+                    <div class="deal-content">
+                        <h3 class="deal-title">${deal.title}</h3>
+                        <p class="deal-category">${deal.category}</p>
+                        
+                        <div class="deal-rating">
+                            <i class="fas fa-star"></i>
+                            <span>${deal.rating}/5</span>
+                        </div>
+
+                        <div class="deal-price-section">
+                            <div class="deal-prices">
+                                <span class="deal-price">₹${formatPrice(deal.dealPrice)}</span>
+                                <span class="original-price">₹${formatPrice(deal.originalPrice)}</span>
+                            </div>
+                            <div class="deal-saving">Save ₹${formatPrice(deal.originalPrice - deal.dealPrice)}</div>
+                        </div>
+
+                        <span class="marketplace-badge ${deal.marketplace === 'amazon' ? 'amazon-badge' : 'flipkart-badge'}">
+                            🛍️ ${deal.marketplace === 'amazon' ? 'Amazon' : 'Flipkart'}
+                        </span>
+
+                        <button class="cta-button" onclick="redirectToMarketplace('${deal.title}', '${deal.marketplace}')">
+                            <i class="fas fa-shopping-cart"></i>
+                            View on ${deal.marketplace === 'amazon' ? 'Amazon' : 'Flipkart'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Handle filter clicks
+        document.getElementById('filterGroup').addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                renderDeals();
+            }
+        });
+
+        // Handle sort changes
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            renderDeals();
+        });
+
+        // Redirect to marketplace
+        function redirectToMarketplace(title, marketplace) {
+            const baseUrl = marketplace === 'amazon'
+                ? 'https://www.amazon.in/s?k='
+                : 'https://www.flipkart.com/search?q=';
+            
+            const searchQuery = encodeURIComponent(title);
+            window.open(`${baseUrl}${searchQuery}`, '_blank');
+        }
+
+        // Initial render
+        renderDeals();
+    </script>
+</body>
+</html>
